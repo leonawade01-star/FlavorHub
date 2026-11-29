@@ -1,0 +1,7 @@
+﻿## Data, Services & Setup (Leona)
+- Models & Relationships: Built the `Cuisine`, `Recipe`, and `Review` models with one-to-many relationships (one cuisine has many recipes, and one recipe has many reviews).
+- Validation & Constraints: Added `[Required]`, `[StringLength]`, and `[Range]` data annotations, plus a unique index on `Cuisine.Name` so duplicate names show a friendly error message on the page and return a `409 Conflict` in the API.
+- Migrations & Seed Data: Created two migrations (`InitialCreate` and `AddPrepTimeToRecipe`) along with initial seed data (3 cuisines, 4 recipes, and 3 reviews) so the app has content on first run.
+- Queries & Lazy Loading: Enabled lazy loading using `UseLazyLoadingProxies` (demonstrated in `RecipeQueries.CuisineNameOf`, which loads a recipe's cuisine without `Include`). Also wrote `RecipeQueries.SearchLinq` and `RecipeQueries.SearchSql` to perform the same recipe search using both LINQ and raw SQL.
+- Custom Service & Unit Tests: Created `IRatingCalculator` / `RatingCalculator` to calculate average recipe ratings and wrote 3 unit tests for it in `FlavorHub.Tests`. Registered it as a **Singleton** because it stores no state and doesn't touch the database, meaning a single instance can safely be shared across the entire app.
+- How to Set Up & Run: Open `FlavorHub.sln` in Visual Studio, run `Update-Database` in the Package Manager Console to create the database and seed data, then press **F5** to launch the app.
