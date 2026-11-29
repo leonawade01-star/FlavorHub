@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="FlavorHub.Tests/FlavorHub.Tests.csproj" />
   <Project Path="FlavorHub/FlavorHub.csproj" />
 </Solution>
