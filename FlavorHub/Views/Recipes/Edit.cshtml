@@ -1,0 +1,19 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model FlavorHub.Models.Recipe
+<h2>Edit Recipe</h2>
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="RecipeId" />
+    <label asp-for="Title"></label>
+    <input asp-for="Title" />
+    <span asp-validation-for="Title"></span><br />
+    <label asp-for="CuisineId"></label>
+    <select asp-for="CuisineId" asp-items="ViewBag.CuisineId"></select><br />
+    <button type="submit">Save</button>
+</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

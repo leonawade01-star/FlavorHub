@@ -17,6 +17,7 @@ builder.Services.AddScoped<RecipeQueries>();
 builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
     .AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<FlavorHub.Filters.LogActionFilter>();
 
 var app = builder.Build();
 

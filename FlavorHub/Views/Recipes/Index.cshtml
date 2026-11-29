@@ -1,0 +1,24 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+<h2>Recipes</h2>
+
+<form method="get">
+    <input type="text" name="search" placeholder="Search recipes..." />
+    <button type="submit">Search</button>
+</form>
+
+<br />
+
+@foreach (var item in Model)
+{
+    <div>
+        <h3>
+            <a href="/Recipes/Details/@item.RecipeId">@item.Title</a>
+        </h3>
+        <p>Prep: @item.PrepTimeMinutes minutes</p>
+        <hr />
+    </div>
+}

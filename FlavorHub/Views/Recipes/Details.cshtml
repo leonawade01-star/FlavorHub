@@ -1,0 +1,16 @@
+﻿@*
+@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model FlavorHub.Models.Recipe
+
+<h2>@Model.Title</h2>
+<p><b>Prep Time:</b> @Model.PrepTimeMinutes minutes</p>
+<p><b>Ingredients:</b></p>
+<p>@Model.Ingredients</p>
+<p><b>Instructions:</b></p>
+<p>@Model.Instructions</p>
+
+<a href="/Recipes/Index">Back to List</a>
