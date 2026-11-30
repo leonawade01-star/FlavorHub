@@ -23,7 +23,7 @@ builder.Services.AddScoped<FlavorHub.Filters.LogActionFilter>();
 
 builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = false)
     .AddRoles<IdentityRole>()
-    .AddEntityFrameworkStores < ApplicationDbContext>();
+    .AddEntityFrameworkStores<ApplicationDbContext>();
 
 // Tokens (JWT) for programs. The cookie stays for browsers: this adds a SECOND way in.
 string? jwt_key = builder.Configuration["Jwt:Key"];
@@ -34,28 +34,24 @@ if (string.IsNullOrEmpty(jwt_key))
 builder.Services.AddAuthentication()
     .AddJwtBearer(options =>
     {
-        // Keep the claim names as written in the token, so "role" stays "role"
         options.MapInboundClaims = false;
 
         TokenValidationParameters rules = new TokenValidationParameters();
-        rules.ValidateIssuer = true;                // made by FlavorHub?
+        rules.ValidateIssuer = true;
         rules.ValidIssuer = builder.Configuration["Jwt:Issuer"];
-        rules.ValidateAudience = true;              // made for FlavorHub's API?
+        rules.ValidateAudience = true;
         rules.ValidAudience = builder.Configuration["Jwt:Audience"];
-        rules.ValidateLifetime = true;              // not expired?
-        rules.ValidateIssuerSigningKey = true;      // signed with OUR key?
+        rules.ValidateLifetime = true;
+        rules.ValidateIssuerSigningKey = true;
         rules.IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt_key));
-        rules.RoleClaimType = "role";               // the roles are in the "role" claim
+        rules.RoleClaimType = "role";
         rules.ClockSkew = TimeSpan.Zero;
         options.TokenValidationParameters = rules;
     });
 
-// A policy: a named rule. "CanDeleteReview" = Moderator or Admin.
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("CanDeleteReview", policy => policy.RequireRole("Moderator", "Admin"));
-
-    // Locked unless you say otherwise: a page with no [AllowAnonymous] needs a signed-in user.
     options.FallbackPolicy = new AuthorizationPolicyBuilder()
         .RequireAuthenticatedUser()
         .Build();
@@ -69,13 +65,15 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 var app = builder.Build();
 
-// Start-up seed: the roles and the test accounts. A scope, because there is no request yet.
+// Start-up seed and migration execution block
 using (IServiceScope scope = app.Services.CreateScope())
 {
+    ApplicationDbContext db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    await db.Database.MigrateAsync();
+
     await IdentitySeeder.Run(scope.ServiceProvider, app.Configuration);
 }
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
@@ -83,18 +81,12 @@ if (app.Environment.IsDevelopment())
 else
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
 app.UseStaticFiles();
-
-// After UseStaticFiles (CSS and images aren't logged), before UseRouting.
 app.UseMiddleware<RequestTimingMiddleware>();
-
 app.UseRouting();
-
 app.UseAuthentication();
 app.UseAuthorization();
 
