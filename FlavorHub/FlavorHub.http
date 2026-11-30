@@ -1,0 +1,88 @@
+﻿# Run the app first (IIS at http://localhost:8080), then click "Send request" above each block.
+# For this course, a saved .http file with every endpoint and its expected status code counts as the collection.
+#
+# Full check:
+#  1. Register two accounts on the site first:
+#       - member@flavorhub.local  (Password: YourMemberPassword123!) -> stays a regular Member
+#       - admin@flavorhub.local   (Password: YourMemberPassword123!) -> recycle IIS app pool once to make Admin
+#  2. Send #1 (login as Member) -> expect 200 and a token in the response.
+#  3. Send #2 and #3 (GETs) -> expect 200 and 404.
+#  4. Send #4 (POST without token) -> expect 401.
+#  5. Send #5 (POST with Member token) -> expect 201 and a Location header.
+#  6. Send #6 (POST duplicate title) -> expect 409.
+#  7. Send #7 (PUT with Member token) -> expect 204.
+#  8. Send #8 (DELETE as Member - wrong role) -> expect 403.
+#  9. Change #1 to admin@flavorhub.local, send #1 again, then send #9 (DELETE as Admin) -> expect 204.
+
+@host = http://localhost:8080
+
+### 1. Login -> 200 (the token is saved under the name "login")
+# @name login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "member@flavorhub.local",
+  "password": "YourMemberPassword123!"
+}
+
+### 2. List all recipes -> 200 (public, no token needed)
+GET {{host}}/api/recipes
+
+### 3. Get one recipe that does not exist -> 404
+GET {{host}}/api/recipes/99999
+
+### 4. Create a recipe with NO token -> 401 (not 302 to a login page)
+POST {{host}}/api/recipes
+Content-Type: application/json
+
+{
+  "title": "Test Dish",
+  "ingredients": "Salt",
+  "instructions": "Mix",
+  "cuisineId": 1
+}
+
+### 5. Create a recipe WITH a Member token -> 201 (Location header points to the new recipe)
+POST {{host}}/api/recipes
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+
+{
+  "title": "Ackee and Saltfish",
+  "ingredients": "Ackee, saltfish, scotch bonnet, onion, tomato",
+  "instructions": "Saute aromatics and saltfish, fold in ackee.",
+  "cuisineId": 1
+}
+
+### 6. Create the same recipe title again -> 409 (unique title check)
+POST {{host}}/api/recipes
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+
+{
+  "title": "Ackee and Saltfish",
+  "ingredients": "Ackee, saltfish",
+  "instructions": "Cook",
+  "cuisineId": 1
+}
+
+### 7. Update recipe 1 WITH a token -> 204
+PUT {{host}}/api/recipes/1
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+
+{
+  "title": "Updated Ackee and Saltfish",
+  "ingredients": "Ackee, saltfish, thyme",
+  "instructions": "Cook thoroughly.",
+  "cuisineId": 1
+}
+
+### 8. Delete recipe 1 as a Member (wrong role) -> 403
+DELETE {{host}}/api/recipes/1
+Authorization: Bearer {{login.response.body.token}}
+
+### 9. Delete recipe 1 after logging in as Admin -> 204
+DELETE {{host}}/api/recipes/1
+Authorization: Bearer {{login.response.body.token}}
